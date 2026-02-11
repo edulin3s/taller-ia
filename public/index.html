@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Pan</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f6f8fa;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .container {
+      max-width: 440px;
+      margin: 3.5rem auto 2.5rem auto;
+      padding: 32px 28px 24px 28px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 2px 16px #0001, 0 0.5px 1.5px #0001;
+      border: 1.5px solid #e5e7eb;
+    }
+    h2 {
+      text-align: center;
+      color: #222b3a;
+      margin-bottom: 1.5rem;
+      font-size: 1.25rem;
+      letter-spacing: 0.01em;
+    }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      color: #3b4252;
+      font-weight: 500;
+      font-size: 0.97rem;
+      letter-spacing: 0.01em;
+    }
+    input[type="number"], input[type="text"] {
+      width: 100%;
+      margin-bottom: 18px;
+      padding: 8px 12px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 7px;
+      font-size: 0.97rem;
+      background: #f9fafb;
+      transition: border 0.2s, box-shadow 0.2s;
+      box-sizing: border-box;
+    }
+    input[type="number"]:focus, input[type="text"]:focus {
+      border: 1.5px solid #2563eb;
+      outline: none;
+      background: #fff;
+      box-shadow: 0 0 0 2px #2563eb22;
+    }
+    button {
+      width: 100%;
+      padding: 9px;
+      margin-top: 10px;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      font-size: 0.97rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, box-shadow 0.2s;
+      box-shadow: 0 1px 2px #0001;
+    }
+    button:hover {
+      background: #174ea6;
+      box-shadow: 0 2px 8px #2563eb22;
+    }
+    .result {
+      margin: 18px 0 12px 0;
+      font-weight: 500;
+      color: #1a202c;
+      background: #f1f5f9;
+      border-radius: 7px;
+      padding: 10px 0 10px 14px;
+      font-size: 0.97rem;
+      border: 1px solid #e5e7eb;
+    }
+    .formula-list {
+      margin-top: 2.2rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: #f9fafb;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px #0001;
+      font-size: 0.96rem;
+      margin-top: 8px;
+      border: 1.5px solid #e5e7eb;
+    }
+    th, td {
+      padding: 9px 7px;
+      text-align: left;
+    }
+    th {
+      background: #f1f5f9;
+      color: #1a202c;
+      font-weight: 600;
+      border-bottom: 2px solid #e5e7eb;
+      font-size: 0.98rem;
+    }
+    tr:not(:last-child) td {
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .actions {
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+    .actions button {
+      width: auto;
+      padding: 5px 10px;
+      margin: 0;
+      font-size: 0.95rem;
+      background: #e2e8f0;
+      color: #222b3a;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+      transition: background 0.2s, color 0.2s;
+    }
+    .actions button:hover {
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Calculadora de Pan</h2>
+    <input type="text" id="formulaName" placeholder="Nombre de la fórmula">
+    <label>Harina (g):
+      <input type="number" id="flour" value="1000" min="1">
+    </label>
+    <label>Agua (%):
+      <input type="number" id="water" value="65" min="0" max="200">
+    </label>
+    <label>Sal (%):
+      <input type="number" id="salt" value="2" min="0" max="10">
+    </label>
+    <label>Masa madre (%):
+      <input type="number" id="starter" value="20" min="0" max="100">
+    </label>
+    <div class="result" id="result"></div>
+    <button onclick="saveFormula()">Guardar fórmula</button>
+    <div class="formula-list" id="formulaList"></div>
+  </div>
+  <script>
+    function calculate() {
+      const flour = Number(document.getElementById('flour').value);
+      const water = Number(document.getElementById('water').value);
+      const salt = Number(document.getElementById('salt').value);
+      const starter = Number(document.getElementById('starter').value);
+      document.getElementById('result').innerHTML =
+        `Agua: ${((flour * water) / 100).toFixed(1)} g<br>` +
+        `Sal: ${((flour * salt) / 100).toFixed(1)} g<br>` +
+        `Masa madre: ${((flour * starter) / 100).toFixed(1)} g`;
+    }
+    document.querySelectorAll('input').forEach(input => {
+      input.addEventListener('input', calculate);
+    });
+    calculate();
+
+    function getFormulas() {
+      return JSON.parse(localStorage.getItem('formulas') || '[]');
+    }
+    function setFormulas(arr) {
+      localStorage.setItem('formulas', JSON.stringify(arr));
+    }
+    function renderFormulas() {
+      const list = document.getElementById('formulaList');
+      const formulas = getFormulas();
+      if (!formulas.length) {
+        list.innerHTML = '<h3>Fórmulas guardadas</h3><p style="text-align:center;color:#888;">No hay recetas guardadas.</p>';
+        return;
+      }
+      let table = `<h3>Fórmulas guardadas</h3><table><thead><tr><th>Nombre</th><th>Harina (g)</th><th>Agua (%)</th><th>Sal (%)</th><th>Masa madre (%)</th><th></th></tr></thead><tbody>`;
+      table += formulas.map((f, i) =>
+        `<tr>
+          <td>${f.name || 'Sin nombre'}</td>
+          <td>${f.flour}</td>
+          <td>${f.water}</td>
+          <td>${f.salt}</td>
+          <td>${f.starter}</td>
+          <td class="actions">
+            <button onclick="editFormula(${i})">Editar</button>
+            <button onclick="deleteFormula(${i})">Borrar</button>
+          </td>
+        </tr>`
+      ).join('');
+      table += '</tbody></table>';
+      list.innerHTML = table;
+    }
+    function saveFormula() {
+      const name = document.getElementById('formulaName').value;
+      const flour = Number(document.getElementById('flour').value);
+      const water = Number(document.getElementById('water').value);
+      const salt = Number(document.getElementById('salt').value);
+      const starter = Number(document.getElementById('starter').value);
+      const formulas = getFormulas();
+      if (window.editingIndex !== undefined) {
+        formulas[window.editingIndex] = { name, flour, water, salt, starter };
+        window.editingIndex = undefined;
+      } else {
+        formulas.push({ name, flour, water, salt, starter });
+      }
+      setFormulas(formulas);
+      renderFormulas();
+      document.getElementById('formulaName').value = '';
+    }
+    function deleteFormula(i) {
+      if (!confirm('¿Eliminar esta fórmula?')) return;
+      const formulas = getFormulas();
+      formulas.splice(i, 1);
+      setFormulas(formulas);
+      renderFormulas();
+    }
+    function editFormula(i) {
+      const f = getFormulas()[i];
+      document.getElementById('formulaName').value = f.name;
+      document.getElementById('flour').value = f.flour;
+      document.getElementById('water').value = f.water;
+      document.getElementById('salt').value = f.salt;
+      document.getElementById('starter').value = f.starter;
+      window.editingIndex = i;
+      calculate();
+    }
+    renderFormulas();
+  </script>
+</body>
+</html>
